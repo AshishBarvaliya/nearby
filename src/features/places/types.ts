@@ -20,6 +20,14 @@ export type Place = Coordinates & {
 
 export type GeocodedLocation = Coordinates & { label: string };
 
+export type LocationSuggestion = {
+  id: string;
+  label: string;
+  secondary: string | null;
+  /** End of the matched prefix in `label`, used to highlight typed letters. */
+  matchEnd: number;
+};
+
 export type PlacesSearchResult = {
   /** Nearest first. */
   places: Place[];

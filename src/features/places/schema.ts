@@ -16,3 +16,21 @@ export const placesQuerySchema = z.object({
 export type PlacesQuery = z.output<typeof placesQuerySchema>;
 
 export const geocodeQuerySchema = z.object({ q: textParam });
+
+const sessionParam = z.string().trim().uuid();
+const placeIdParam = z
+  .string()
+  .trim()
+  .min(1)
+  .max(256)
+  .regex(/^[A-Za-z0-9_-]+$/);
+
+export const autocompleteQuerySchema = z.object({
+  q: textParam,
+  session: sessionParam,
+});
+
+export const placeQuerySchema = z.object({
+  id: placeIdParam,
+  session: sessionParam,
+});

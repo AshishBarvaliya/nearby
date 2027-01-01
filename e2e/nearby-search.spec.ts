@@ -32,6 +32,25 @@ async function stubSources(page: Page) {
   );
   await page.route("https://maps.gstatic.com/**", (route) => route.abort());
   await page.route("https://mapsresources-pa.googleapis.com/**", (route) => route.abort());
+  await page.route("**/api/autocomplete?*", (route) =>
+    route.fulfill({
+      json: {
+        data: [
+          {
+            id: "adelaide-au",
+            label: "Adelaide",
+            secondary: "Australia",
+            matchEnd: 8,
+          },
+        ],
+      },
+    }),
+  );
+  await page.route("**/api/place?*", (route) =>
+    route.fulfill({
+      json: { data: { label: "Adelaide, Australia", lat: -34.9285, lng: 138.6007 } },
+    }),
+  );
   await page.route("**/api/geocode?*", (route) =>
     route.fulfill({
       json: { data: [{ label: "Adelaide, Australia", lat: -34.9285, lng: 138.6007 }] },
@@ -76,7 +95,7 @@ test("typed location, search, change, go back and reload", async ({ page }) => {
   await page.goto("/");
 
   await page.getByLabel("City, suburb or address").fill("Adelaide");
-  await page.getByRole("button", { name: "Set" }).click();
+  await page.getByRole("option", { name: /Adelaide Australia/ }).click();
   await expect(page.getByText("Adelaide, Australia")).toBeVisible();
   await page.getByRole("searchbox").fill("pharmacies");
   await page.getByRole("button", { name: "Search" }).click();
@@ -117,7 +136,13 @@ test("device location drives the results, without sideways scrolling", async ({
 });
 
 test("the API rejects bad input before calling any source", async ({ request }) => {
-  for (const url of ["/api/places?lat=200&lng=1&q=cafe", "/api/places?q=cafe", "/api/geocode?q="]) {
+  for (const url of [
+    "/api/places?lat=200&lng=1&q=cafe",
+    "/api/places?q=cafe",
+    "/api/geocode?q=",
+    "/api/autocomplete?q=su",
+    "/api/place?id=abc",
+  ]) {
     const response = await request.get(url);
     expect(response.status()).toBe(400);
     expect(await response.json()).toMatchObject({ error: { code: "INVALID_REQUEST" } });

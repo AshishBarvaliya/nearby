@@ -75,16 +75,17 @@ beforeEach(() => {
 
 describe("NearbyExplorer", () => {
   it("goes from a typed location and request to real details", async () => {
-    fetchMock.mockImplementation(async (url) =>
-      reply(
-        String(url).startsWith("/api/geocode")
-          ? [
-              { label: "Adelaide, Australia", lat: -34.9285, lng: 138.6007 },
-              { label: "Adelaide, Bahamas", lat: 25, lng: -77.5 },
-            ]
-          : found,
-      ),
-    );
+    fetchMock.mockImplementation(async (url) => {
+      const href = String(url);
+      if (href.startsWith("/api/autocomplete")) return reply([]);
+      if (href.startsWith("/api/geocode")) {
+        return reply([
+          { label: "Adelaide, Australia", lat: -34.9285, lng: 138.6007 },
+          { label: "Adelaide, Bahamas", lat: 25, lng: -77.5 },
+        ]);
+      }
+      return reply(found);
+    });
     const user = userEvent.setup();
     render(explorer);
 
@@ -101,8 +102,35 @@ describe("NearbyExplorer", () => {
     await vi.waitFor(() => expect(String(fetchMock.mock.lastCall?.[0])).toContain("lat=25"));
   });
 
+  it("shows Google location suggestions while typing and uses the chosen place", async () => {
+    fetchMock.mockImplementation(async (url) => {
+      const href = String(url);
+      if (href.startsWith("/api/autocomplete")) {
+        return reply([
+          { id: "surat-in", label: "Surat", secondary: "Gujarat, India", matchEnd: 5 },
+          { id: "surat-us", label: "Surat", secondary: "California, USA", matchEnd: 5 },
+        ]);
+      }
+      if (href.startsWith("/api/place")) {
+        return reply({ label: "Surat, Gujarat, India", lat: 21.17, lng: 72.83 });
+      }
+      return reply(found);
+    });
+    const user = userEvent.setup();
+    render(explorer);
+
+    await user.type(screen.getByLabelText("City, suburb or address"), "surat");
+    expect(await screen.findByRole("option", { name: /Gujarat, India/ })).toBeVisible();
+    expect(screen.getByText("Google Maps")).toBeVisible();
+    await user.click(screen.getByRole("option", { name: /Gujarat, India/ }));
+
+    expect(await screen.findByText("Surat, Gujarat, India")).toBeVisible();
+  });
+
   it("searches again when the distance or request changes", async () => {
-    fetchMock.mockImplementation(async () => reply(found));
+    fetchMock.mockImplementation(async (url) =>
+      String(url).startsWith("/api/autocomplete") ? reply([]) : reply(found),
+    );
     window.history.replaceState(null, "", `${AT_ADELAIDE}&q=pharmacies`);
     const user = userEvent.setup();
     render(explorer);
@@ -145,7 +173,9 @@ describe("NearbyExplorer", () => {
       ...navigator,
       geolocation: { getCurrentPosition: (success: PositionCallback) => (finish = success) },
     });
-    fetchMock.mockImplementation(async () => reply(found));
+    fetchMock.mockImplementation(async (url) =>
+      String(url).startsWith("/api/autocomplete") ? reply([]) : reply(found),
+    );
     render(explorer);
 
     await userEvent.click(screen.getByRole("button", { name: "Use my location" }));

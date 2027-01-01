@@ -31,12 +31,12 @@ This runs formatting, lint, types, unit tests with coverage, a production build 
 
 ## Data source and trade-offs
 
-| Need            | Source                       | Limits we respect                                      |
-| --------------- | ---------------------------- | ------------------------------------------------------ |
-| Places          | Places API (New) Text Search | No long-lived cache of listing content                 |
-| Typed locations | Geocoding API                | Lookups only when the user submits, never while typing |
-| Map             | Maps JavaScript API          | Google attribution stays on the map                    |
-| Directions      | Google Maps URLs             | Opens in Google Maps; we do not compute the route      |
+| Need            | Source                                 | Limits we respect                                        |
+| --------------- | -------------------------------------- | -------------------------------------------------------- |
+| Places          | Places API (New) Text Search           | No long-lived cache of listing content                   |
+| Typed locations | Autocomplete, Place Details, Geocoding | Suggestions while typing; Set still geocodes a full name |
+| Map             | Maps JavaScript API                    | Google attribution stays on the map                      |
+| Directions      | Google Maps URLs                       | Opens in Google Maps; we do not compute the route        |
 
 Google was chosen because it can return live business details, opening hours and a familiar map.
 In return the project needs a billed API key, listing content is not cached, and the Maps key is

@@ -20,8 +20,9 @@ const responseSchema = z.object({
 });
 
 /**
- * Finds locations by name with the Google Geocoding API. Call this only when the user submits,
- * never while they type. `near` prefers matches around a point without excluding others.
+ * Finds locations by name with the Google Geocoding API. Used when the user submits a full
+ * place name. Typing suggestions go through Autocomplete instead. `near` prefers matches
+ * around a point without excluding others.
  */
 export async function geocode(
   text: string,
