@@ -16,9 +16,10 @@ type Props = {
 const pin = (text: string, selected: boolean) =>
   L.divIcon({
     className: "",
-    iconSize: [28, 28],
+    iconSize: [32, 32],
+    iconAnchor: [16, 16],
     // Only our own list number goes in here. Source text must never be used as HTML.
-    html: `<span class="grid size-7 place-items-center rounded-full border-2 border-white text-xs font-semibold text-white shadow ${
+    html: `<span class="grid size-8 place-items-center rounded-full border-2 border-white text-xs font-semibold text-white shadow ${
       selected ? "bg-orange-700" : "bg-teal-800"
     }">${text}</span>`,
   });
@@ -27,7 +28,18 @@ export default function PlacesMap({ center, places, selectedId, onSelect }: Prop
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markersRef = useRef(new Map<string, { marker: L.Marker; number: string }>());
+  const viewRef = useRef({ lat: center.lat, lng: center.lng, places });
   const { lat, lng } = center;
+
+  const fitMap = (map: L.Map) => {
+    const view = viewRef.current;
+    map.invalidateSize();
+    const points = view.places.map((place): L.LatLngTuple => [place.lat, place.lng]);
+    map.fitBounds(L.latLngBounds([[view.lat, view.lng], ...points]), {
+      padding: [28, 28],
+      maxZoom: 16,
+    });
+  };
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -38,7 +50,11 @@ export default function PlacesMap({ center, places, selectedId, onSelect }: Prop
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
     mapRef.current = map;
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => fitMap(map));
+    observer?.observe(containerRef.current);
     return () => {
+      observer?.disconnect();
       map.remove();
       mapRef.current = null;
     };
@@ -48,15 +64,15 @@ export default function PlacesMap({ center, places, selectedId, onSelect }: Prop
     const map = mapRef.current;
     if (!map) return;
     const markers = markersRef.current;
+    viewRef.current = { lat, lng, places };
     // Set the view first: Leaflet does not create marker elements until the map has one.
-    const points = places.map((place): L.LatLngTuple => [place.lat, place.lng]);
-    map.fitBounds(L.latLngBounds([[lat, lng], ...points]), { padding: [24, 24], maxZoom: 16 });
+    fitMap(map);
     const layer = L.layerGroup().addTo(map);
     L.circleMarker([lat, lng], {
       radius: 8,
       color: "#fff",
       weight: 3,
-      fillColor: "#2563eb",
+      fillColor: "#0f5f56",
       fillOpacity: 1,
       interactive: false,
     }).addTo(layer);

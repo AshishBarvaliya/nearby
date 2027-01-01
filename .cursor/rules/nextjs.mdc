@@ -1,0 +1,32 @@
+---
+description: Nearby Next.js App Router, Cache Components, and client boundaries
+globs: nearby/src/app/**/*.{ts,tsx},nearby/src/features/**/*.{ts,tsx},src/app/**/*.{ts,tsx},src/features/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Next.js
+
+Follow `AGENTS.md` (Next.js, Performance and scale). Read `node_modules/next/dist/docs/` before changing App Router, caching or routing code.
+
+- Server Components by default. Add `"use client"` only at the smallest part that needs state, effects or browser APIs such as geolocation and maps.
+- Keep shareable state (location, search text) in the URL so refresh, back and links work.
+- Wrap uncached or request-time data in `<Suspense>` with a fallback that holds its space.
+- The browser talks only to our own API routes. Do not export `runtime` or `dynamic`; they are unsupported with Cache Components.
+- Cache repeatable lookups in a `"use cache"` helper with an explicit `cacheLife`. On failure, call `cacheLife("seconds")` instead so an outage is not remembered.
+- Round coordinates before using them in a cache key (3 decimals is about 110 m), then calculate displayed distances from the exact position.
+- The default cache lives in one server's memory and is mostly lost between serverless requests. Do not rely on it for upstream quotas; use `"use cache: remote"` or a shared store for that.
+- Keep the server stateless: no per-user data or counters in module variables.
+- Debounce typed input, cancel outdated requests, and never let an old response replace a newer one.
+- Limit every query: radius, result count and text length. Run independent requests in parallel.
+- Load maps and other heavy browser libraries with `next/dynamic`. Justify each new dependency.
+
+```tsx
+// BAD: whole page is a client component
+"use client";
+export default function HomePage() { /* geolocation + map + list */ }
+
+// GOOD: page stays a Server Component; client work stays in the smallest leaf
+<Suspense fallback={<div className="h-64" />}>
+  <NearbyExplorer />
+</Suspense>
+```

@@ -1,0 +1,15 @@
+---
+description: Nearby secrets, location privacy, CSP, and source terms
+alwaysApply: true
+---
+
+# Security and privacy
+
+Follow `AGENTS.md` (Security and privacy).
+
+- Read settings only from `src/server/env.ts`, and add each one to `.env.example`. Never commit secrets or give them a `NEXT_PUBLIC_` name. Do not read `process.env` outside `src/server/`.
+- Location is personal data. Ask only after a user action, do not store it, and never log it or the search text.
+- Add new browser-facing hosts to the CSP in `next.config.ts` one at a time. No wildcards.
+- Render external text as text, never with `dangerouslySetInnerHTML`. Accept only `http(s)` links.
+- Public routes that spend upstream quota need rate limiting before launch.
+- Follow each source's terms: usage limits, attribution and caching. Record the choice and its trade-off in the README. Never scrape or bypass access controls.

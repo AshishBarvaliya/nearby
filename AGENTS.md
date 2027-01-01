@@ -21,8 +21,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 Nearby is a mobile-first web app that finds real businesses and services near a location from a
 keyword or plain-language request. Working user journeys on real data matter more than size.
 
-These rules are the single source for every AI tool; `CLAUDE.md` only points here. If a rule is
-wrong, change it here; do not work around it.
+These rules are the single source for every AI tool; `CLAUDE.md` and `.cursor/rules/` only point
+here. If a rule is wrong, change it here; do not work around it.
 
 ## Commands
 

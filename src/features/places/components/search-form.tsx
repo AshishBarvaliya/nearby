@@ -43,33 +43,35 @@ export function SearchForm({ query, radius, onSearch, onRadiusChange }: Props) {
           autoComplete="off"
           enterKeyHint="search"
           placeholder="Try “pharmacies near me”"
-          className="min-h-12 min-w-0 flex-1 rounded-lg border border-slate-400 bg-white px-3 text-base placeholder:text-slate-500"
+          className="min-h-12 min-w-0 flex-1 rounded-xl border border-line bg-canvas px-3.5 text-base text-ink placeholder:text-muted"
         />
         <button
           type="submit"
-          className="min-h-12 rounded-lg bg-teal-800 px-5 font-medium text-white hover:bg-teal-900"
+          className="min-h-12 shrink-0 rounded-xl bg-accent px-4 font-medium text-white hover:bg-accent-hover sm:px-5"
         >
           Search
         </button>
       </form>
-      <div className="flex flex-wrap items-center gap-2">
-        {SUGGESTIONS.map((suggestion) => (
-          <button
-            key={suggestion}
-            type="button"
-            aria-pressed={suggestion === query}
-            onClick={() => onSearch(suggestion)}
-            className="min-h-11 rounded-full border border-slate-300 bg-white px-4 text-sm aria-pressed:border-teal-800 aria-pressed:bg-teal-800 aria-pressed:text-white"
-          >
-            {suggestion}
-          </button>
-        ))}
-        <label className="flex items-center gap-2 text-sm text-slate-600">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap gap-2">
+          {SUGGESTIONS.map((suggestion) => (
+            <button
+              key={suggestion}
+              type="button"
+              aria-pressed={suggestion === query}
+              onClick={() => onSearch(suggestion)}
+              className="min-h-11 shrink-0 rounded-full border border-line bg-surface px-4 text-sm font-medium text-ink hover:border-accent hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white"
+            >
+              {suggestion}
+            </button>
+          ))}
+        </div>
+        <label className="flex shrink-0 items-center gap-2 text-sm text-muted">
           Within
           <select
             value={radius}
             onChange={(event) => onRadiusChange(Number(event.target.value))}
-            className="min-h-11 rounded-lg border border-slate-400 bg-white px-2 text-base text-slate-900"
+            className="min-h-11 rounded-xl border border-line bg-canvas px-3 text-base text-ink"
           >
             {RADIUS_OPTIONS.map((option) => (
               <option key={option} value={option}>

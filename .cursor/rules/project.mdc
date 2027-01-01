@@ -1,0 +1,28 @@
+---
+description: Nearby source of truth, commands, and working process
+alwaysApply: true
+---
+
+# Nearby
+
+Read `AGENTS.md` before changing anything. It is the single source of truth for this project. If a Cursor rule and `AGENTS.md` disagree, follow `AGENTS.md`. Change the rule in `AGENTS.md`; do not work around it.
+
+Nearby is a mobile-first web app that finds real businesses and services near a location. Working user journeys on real data matter more than size.
+
+This Next.js version differs from older training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing Next.js code. Heed deprecation notices.
+
+## Commands
+
+Run these from the Nearby project root:
+
+- `pnpm dev`: start the app on port 3000
+- `pnpm test`: fast unit and component tests; `pnpm test:watch` while working
+- `pnpm test:e2e`: build, then test the production app in Chrome
+- `pnpm check`: everything CI runs. It must pass before work is called done.
+
+## Working process
+
+1. Read the relevant code and the bundled Next.js guide before changing anything.
+2. Make the smallest complete change. Ask before adding a service, paid API or large dependency.
+3. Run `pnpm check`, then look at UI changes in a browser at mobile and desktop sizes.
+4. Report what was verified, what was not, and any trade-off.

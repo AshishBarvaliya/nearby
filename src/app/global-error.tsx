@@ -7,7 +7,7 @@ import "./globals.css";
 export default function GlobalError(props: { error: unknown; retry: () => void }) {
   return (
     <html lang="en">
-      <body>
+      <body className="min-h-dvh bg-canvas font-sans text-ink antialiased">
         <ErrorPage {...props} />
       </body>
     </html>

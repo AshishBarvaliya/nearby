@@ -1,0 +1,24 @@
+---
+description: Nearby data fetching, validation, Result errors, and honest UI states
+globs: nearby/src/**/*.{ts,tsx},src/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Data and errors
+
+Follow `AGENTS.md` (Data and errors).
+
+- Call external APIs only through `requestJson` in `src/server/http`. It handles timeouts, limited retries, validation and logs.
+- Validate all outside data with Zod: query strings, request bodies, env and API responses. Derive types from those schemas.
+- Return expected failures as `Result`; throw only for bugs. This is required inside `"use cache"`, where thrown errors lose their code and message in production.
+- API routes return `jsonResponse(result)`: `{ data }` or `{ error: { code, message } }`.
+- Every data view handles loading, empty, error and success. An error is never shown as "no results".
+- Never show sample, invented or stale data as live. If a source fails, say so.
+
+```ts
+// BAD: throw on an expected upstream failure inside a cached lookup
+throw new Error("Overpass timed out");
+
+// GOOD: return Result so the cache and the UI keep the error code
+return err(appError("UPSTREAM_TIMEOUT"));
+```

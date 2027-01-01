@@ -1,0 +1,24 @@
+---
+description: Nearby unit, component, and browser test rules
+globs: nearby/**/*.{test,spec}.{ts,tsx},nearby/e2e/**/*.ts,**/*.{test,spec}.{ts,tsx},e2e/**/*.ts
+alwaysApply: false
+---
+
+# Testing
+
+Follow `AGENTS.md` (Testing).
+
+- New behaviour ships with a test, and a bug fix starts with a test that fails.
+- Logic: `*.test.ts` beside the code. Components: `*.test.tsx`, found by role and visible text. User journeys and async Server Components: `e2e/*.spec.ts`.
+- Test behaviour, including failures: timeout, rate limit, bad response, denied location, no results.
+- Automated tests never call live APIs. In unit tests, stub `fetch` with realistic responses. Check live sources by hand, and say which checks were live.
+- Coverage of `lib`, `server` and `features` stays at 80% or more. Never lower it, skip a test or silence a lint rule to get a pass.
+
+```ts
+// BAD: e2e hits the live Overpass API
+await page.goto("/?q=pharmacies");
+
+// GOOD: stub our API and map tiles, then assert the user-visible result
+await page.route("**/api/places?*", (route) => route.fulfill({ json: { data: fixture } }));
+await expect(page.getByRole("heading", { name: "pharmacies at -34.9285 #1" })).toBeVisible();
+```

@@ -1,0 +1,25 @@
+---
+description: Nearby TypeScript, naming, comments, and mobile-first accessibility
+globs: nearby/src/**/*.{ts,tsx},src/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Code style
+
+Follow `AGENTS.md` (Code style).
+
+- Strict TypeScript: no `any`, no `!`, no unchecked `as`. Derive types from Zod schemas. Use `import type` for type-only imports.
+- Files are `kebab-case`, components `PascalCase`, other names descriptive. One purpose per file.
+- Comments explain why, not what. Delete dead code.
+- Use semantic HTML, labels, keyboard support and touch targets of at least 44px. Never rely on colour alone. Design for a 360px screen first.
+
+```ts
+// BAD
+const place = places.find((item) => item.id === id)!;
+const raw = payload as Place;
+
+// GOOD
+const place = places.find((item) => item.id === id);
+if (!place) return err(appError("NOT_FOUND"));
+const parsed = placeSchema.safeParse(payload);
+```

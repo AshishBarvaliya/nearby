@@ -1,0 +1,32 @@
+---
+description: Nearby folder layout, import direction, and feature boundaries
+globs: nearby/src/**/*.{ts,tsx},src/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Architecture
+
+Follow `AGENTS.md` (Architecture). Details:
+
+```
+src/app/          Routes only: pages, layouts, API handlers. Thin; no business logic.
+src/features/<x>/ One product area: components/, hooks/, server/, schema.ts, types.ts
+src/components/   Shared UI with no product knowledge
+src/server/       Server-only infrastructure: env, logger, HTTP client
+src/lib/          Small pure helpers, safe in the browser and on the server
+e2e/              Browser tests of user journeys
+```
+
+- Imports point one way: `app -> features -> components | server -> lib`. ESLint enforces this. Use the `@/` alias; do not climb folders with `../..`.
+- Every file that touches secrets, env or external APIs starts with `import "server-only"`.
+- Put code in the feature that uses it. Move it to a shared folder when a second feature needs it.
+- Hide each external data source behind a provider that returns our own types, never the source's raw shape. Swapping the source must not touch the UI.
+- No barrel `index.ts` files, empty folders or abstractions for imagined needs.
+
+```ts
+// BAD: UI importing a raw Overpass payload
+import { fetchOverpass } from "@/features/places/server/overpass";
+
+// GOOD: feature server returns our Place type
+import { searchPlaces } from "@/features/places/server/search-places";
+```
