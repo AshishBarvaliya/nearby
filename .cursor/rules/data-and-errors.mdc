@@ -17,7 +17,7 @@ Follow `AGENTS.md` (Data and errors).
 
 ```ts
 // BAD: throw on an expected upstream failure inside a cached lookup
-throw new Error("Overpass timed out");
+throw new Error("Google Places timed out");
 
 // GOOD: return Result so the cache and the UI keep the error code
 return err(appError("UPSTREAM_TIMEOUT"));

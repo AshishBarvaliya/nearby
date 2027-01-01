@@ -28,7 +28,7 @@ export type PlacesSearchResult = {
   truncated: boolean;
   /** What we understood, for example `Restaurants matching "italian"`. */
   understoodAs: string;
-  /** The user asked about opening times, which we cannot filter by yet. */
+  /** The user asked about opening times, and this search could not apply that filter. */
   openingTimesIgnored: boolean;
   radius: number;
   center: Coordinates;

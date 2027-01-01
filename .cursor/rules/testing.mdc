@@ -15,7 +15,7 @@ Follow `AGENTS.md` (Testing).
 - Coverage of `lib`, `server` and `features` stays at 80% or more. Never lower it, skip a test or silence a lint rule to get a pass.
 
 ```ts
-// BAD: e2e hits the live Overpass API
+// BAD: e2e hits the live Google Places API
 await page.goto("/?q=pharmacies");
 
 // GOOD: stub our API and map tiles, then assert the user-visible result

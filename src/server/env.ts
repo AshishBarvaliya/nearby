@@ -7,6 +7,7 @@ import { z } from "zod";
  */
 const envSchema = z.object({
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
+  GOOGLE_MAPS_API_KEY: z.string().trim().min(1),
 });
 
 export function parseEnv(source: Record<string, string | undefined>) {

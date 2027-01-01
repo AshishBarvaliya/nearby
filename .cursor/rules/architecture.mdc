@@ -24,8 +24,8 @@ e2e/              Browser tests of user journeys
 - No barrel `index.ts` files, empty folders or abstractions for imagined needs.
 
 ```ts
-// BAD: UI importing a raw Overpass payload
-import { fetchOverpass } from "@/features/places/server/overpass";
+// BAD: UI importing a raw Google Places payload
+import { findPlaces } from "@/features/places/server/google-places";
 
 // GOOD: feature server returns our Place type
 import { searchPlaces } from "@/features/places/server/search-places";

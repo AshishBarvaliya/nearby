@@ -17,6 +17,7 @@ describe("interpretRequest", () => {
   it("finds a place named in the request", () => {
     expect(interpretRequest("cafes in Glenelg")).toMatchObject({
       label: "Cafes",
+      queryText: "cafes",
       where: "glenelg",
     });
   });

@@ -62,7 +62,7 @@ export function PlaceList({ places, selectedId, onSelect }: Props) {
                     Show on map
                   </button>
                   <a
-                    href={`https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`}
+                    href={`https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}&destination_place_id=${encodeURIComponent(place.id)}`}
                     target="_blank"
                     rel="noreferrer"
                     className={ACTION}

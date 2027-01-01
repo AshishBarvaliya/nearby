@@ -6,6 +6,9 @@ import { appError } from "@/lib/app-error";
 import type { Place, PlacesSearchResult } from "../types";
 import { NearbyExplorer } from "./nearby-explorer";
 import PlacesMap from "./places-map";
+import { loadGoogleMaps, type GoogleMapsApi } from "./load-google-maps";
+
+vi.mock("./load-google-maps", () => ({ loadGoogleMaps: vi.fn() }));
 
 // Next.js syncs useSearchParams with pushState; this stands in for that behaviour.
 vi.mock("next/navigation", async () => {
@@ -25,18 +28,26 @@ vi.mock("next/navigation", async () => {
       new URLSearchParams(useSyncExternalStore(subscribe, () => window.location.search)),
   };
 });
-vi.mock("next/dynamic", () => ({ default: () => () => null }));
+vi.mock("next/dynamic", () => ({
+  default: () => {
+    function MapStub() {
+      return <div role="region" aria-label="Map of results" />;
+    }
+    return MapStub;
+  },
+}));
 
 const fetchMock = vi.fn<typeof fetch>();
+const loadMaps = vi.mocked(loadGoogleMaps);
 const place: Place = {
-  id: "node/1",
+  id: "chemist-1",
   name: "City Chemist",
   category: "Pharmacy",
   address: "1 King St",
   openingHours: "Mo-Fr 09:00-17:00",
   phone: "+61 8 1234",
   website: "https://chemist.test/",
-  sourceUrl: "https://www.openstreetmap.org/node/1",
+  sourceUrl: "https://maps.google.com/?cid=1",
   lat: -34.93,
   lng: 138.6,
   distanceMeters: 420,
@@ -53,9 +64,11 @@ const found: PlacesSearchResult = {
 };
 const reply = (data: unknown) => Response.json({ data });
 const AT_ADELAIDE = "/?lat=-34.9285&lng=138.6007&place=Adelaide";
+const explorer = <NearbyExplorer mapsApiKey="test-maps-key" />;
 
 beforeEach(() => {
   fetchMock.mockReset();
+  loadMaps.mockReset();
   vi.stubGlobal("fetch", fetchMock);
   window.history.replaceState(null, "", "/");
 });
@@ -73,7 +86,7 @@ describe("NearbyExplorer", () => {
       ),
     );
     const user = userEvent.setup();
-    render(<NearbyExplorer />);
+    render(explorer);
 
     await user.type(screen.getByLabelText("City, suburb or address"), "Adelaide{Enter}");
     expect(await screen.findByText("Adelaide, Australia")).toBeVisible();
@@ -92,7 +105,7 @@ describe("NearbyExplorer", () => {
     fetchMock.mockImplementation(async () => reply(found));
     window.history.replaceState(null, "", `${AT_ADELAIDE}&q=pharmacies`);
     const user = userEvent.setup();
-    render(<NearbyExplorer />);
+    render(explorer);
     await screen.findByText("City Chemist");
 
     await user.selectOptions(screen.getByLabelText("Within"), "5000");
@@ -107,7 +120,7 @@ describe("NearbyExplorer", () => {
     fetchMock.mockResolvedValueOnce(Response.json({ error: failure.error }, { status: 504 }));
     fetchMock.mockResolvedValueOnce(reply(found));
     window.history.replaceState(null, "", `${AT_ADELAIDE}&q=pharmacies`);
-    render(<NearbyExplorer />);
+    render(explorer);
 
     expect(await screen.findByRole("alert")).toHaveTextContent("took too long");
     expect(screen.queryByText(/Nothing listed/)).not.toBeInTheDocument();
@@ -119,7 +132,7 @@ describe("NearbyExplorer", () => {
     const data = { ...found, places: [], total: 0, truncated: true, openingTimesIgnored: true };
     fetchMock.mockResolvedValue(reply(ok(data).data));
     window.history.replaceState(null, "", `${AT_ADELAIDE}&q=pharmacies`);
-    render(<NearbyExplorer />);
+    render(explorer);
 
     expect(await screen.findByText(/Nothing listed within 2 km/)).toBeVisible();
     expect(screen.getByText(/closer ones may be missing/)).toBeVisible();
@@ -133,7 +146,7 @@ describe("NearbyExplorer", () => {
       geolocation: { getCurrentPosition: (success: PositionCallback) => (finish = success) },
     });
     fetchMock.mockImplementation(async () => reply(found));
-    render(<NearbyExplorer />);
+    render(explorer);
 
     await userEvent.click(screen.getByRole("button", { name: "Use my location" }));
     await userEvent.click(screen.getByRole("button", { name: "Coffee" }));
@@ -152,7 +165,7 @@ describe("NearbyExplorer", () => {
           fail({ code: 1 }),
       },
     });
-    render(<NearbyExplorer />);
+    render(explorer);
 
     await userEvent.click(screen.getByRole("button", { name: "Use my location" }));
     expect(screen.getByRole("alert")).toHaveTextContent("type a location instead");
@@ -160,12 +173,53 @@ describe("NearbyExplorer", () => {
 });
 
 it("selects a place from its map pin", async () => {
+  const pins: HTMLButtonElement[] = [];
+  const maps: GoogleMapsApi = {
+    Map: class {
+      fitBounds() {}
+      panTo() {}
+    },
+    LatLngBounds: class {
+      extend() {}
+    },
+    marker: {
+      AdvancedMarkerElement: class {
+        map = null;
+        zIndex = 1;
+        constructor({ content }: { content: HTMLElement }) {
+          if (content instanceof HTMLButtonElement) pins.push(content);
+          document.body.append(content);
+        }
+      },
+    },
+  };
+  loadMaps.mockResolvedValue(maps);
   const onSelect = vi.fn();
-  const props = { center: found.center, places: [place], onSelect };
+  const props = {
+    apiKey: "test-maps-key",
+    center: found.center,
+    places: [place],
+    onSelect,
+  };
   const { rerender } = render(<PlacesMap {...props} selectedId={null} />);
 
-  await userEvent.click(screen.getByRole("button", { name: "1. City Chemist" }));
-  expect(onSelect).toHaveBeenCalledWith("node/1");
-  rerender(<PlacesMap {...props} selectedId="node/1" />);
-  expect(screen.getByText("1")).toHaveClass("bg-orange-700");
+  await userEvent.click(await screen.findByRole("button", { name: "1. City Chemist" }));
+  expect(onSelect).toHaveBeenCalledWith("chemist-1");
+  rerender(<PlacesMap {...props} selectedId="chemist-1" />);
+  expect(pins[0]).toHaveClass("bg-select");
+});
+
+it("says when the map cannot load", async () => {
+  loadMaps.mockRejectedValue(new Error("blocked"));
+  render(
+    <PlacesMap
+      apiKey="test-maps-key"
+      center={found.center}
+      places={[place]}
+      selectedId={null}
+      onSelect={() => {}}
+    />,
+  );
+
+  expect(await screen.findByText(/map could not be loaded/)).toBeVisible();
 });

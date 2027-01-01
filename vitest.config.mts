@@ -14,6 +14,7 @@ export default defineConfig({
   test: {
     restoreMocks: true,
     unstubGlobals: true,
+    env: { GOOGLE_MAPS_API_KEY: "test-maps-key", LOG_LEVEL: "info" },
     coverage: {
       provider: "v8",
       include: ["src/lib/**", "src/server/**", "src/features/**"],

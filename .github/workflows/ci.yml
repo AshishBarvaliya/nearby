@@ -15,6 +15,9 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # Dummy value: CI stubs our APIs and never calls Google.
+      GOOGLE_MAPS_API_KEY: ci-maps-key
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

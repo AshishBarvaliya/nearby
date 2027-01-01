@@ -1,9 +1,37 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-/** Live sources are never called here: our API and the map tiles are replaced with fixed replies. */
+const mapsStub = `
+  class GoogleMapStub {
+    constructor(element) { element.replaceChildren(); }
+    fitBounds() {}
+    panTo() {}
+  }
+  class LatLngBoundsStub { extend() {} }
+  class AdvancedMarkerStub {
+    constructor({ content }) { this.content = content; document.body.append(content); }
+    set map(value) { if (!value) this.content.remove(); }
+  }
+  window.google = {
+    maps: {
+      Map: GoogleMapStub,
+      LatLngBounds: LatLngBoundsStub,
+      marker: { AdvancedMarkerElement: AdvancedMarkerStub },
+      importLibrary: async (name) =>
+        name === "marker"
+          ? { AdvancedMarkerElement: AdvancedMarkerStub }
+          : { Map: GoogleMapStub, LatLngBounds: LatLngBoundsStub },
+    },
+  };
+`;
+
+/** Live sources are never called here: our API and Google Maps are replaced with fixed replies. */
 async function stubSources(page: Page) {
-  await page.route("https://tile.openstreetmap.org/**", (route) => route.abort());
+  await page.route("https://maps.googleapis.com/**", (route) =>
+    route.fulfill({ contentType: "application/javascript", body: mapsStub }),
+  );
+  await page.route("https://maps.gstatic.com/**", (route) => route.abort());
+  await page.route("https://mapsresources-pa.googleapis.com/**", (route) => route.abort());
   await page.route("**/api/geocode?*", (route) =>
     route.fulfill({
       json: { data: [{ label: "Adelaide, Australia", lat: -34.9285, lng: 138.6007 }] },
@@ -18,14 +46,14 @@ async function stubSources(page: Page) {
       json: {
         data: {
           places: [1, 2].map((id) => ({
-            id: `node/${id}`,
+            id: `place-${id}`,
             name: `${name} #${id}`,
             category: "Test",
             address: null,
             openingHours: null,
             phone: null,
             website: null,
-            sourceUrl: "https://www.openstreetmap.org/",
+            sourceUrl: "https://maps.google.com/",
             lat: lat + id / 1000,
             lng,
             distanceMeters: id * 111,
@@ -57,7 +85,7 @@ test("typed location, search, change, go back and reload", async ({ page }) => {
   await page.getByRole("button", { name: "Coffee" }).click();
   await expect(page.getByRole("heading", { name: "Coffee at -34.9285 #1" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Coffee at -34.9285 #2" }).click();
+  await page.getByRole("button", { name: "2. Coffee at -34.9285 #2" }).click();
   await expect(page.locator("[data-selected=true]")).toContainText("#2");
   await page.getByRole("button", { name: "Show on map" }).last().click();
   await expect(page.getByRole("region", { name: "Map of results" })).toBeInViewport();

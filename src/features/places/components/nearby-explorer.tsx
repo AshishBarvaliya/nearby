@@ -15,7 +15,7 @@ const PlacesMap = dynamic(() => import("./places-map"), {
   loading: () => <div className="size-full animate-pulse bg-line" />,
 });
 
-export function NearbyExplorer() {
+export function NearbyExplorer({ mapsApiKey }: { mapsApiKey: string }) {
   const [search, updateSearch] = useSearchState();
   const { state, retry } = usePlaces(search);
 
@@ -84,13 +84,15 @@ export function NearbyExplorer() {
             )}
           </div>
         )}
-        {state.status === "done" && state.result.ok && <Results data={state.result.data} />}
+        {state.status === "done" && state.result.ok && (
+          <Results data={state.result.data} mapsApiKey={mapsApiKey} />
+        )}
       </section>
     </div>
   );
 }
 
-function Results({ data }: { data: PlacesSearchResult }) {
+function Results({ data, mapsApiKey }: { data: PlacesSearchResult; mapsApiKey: string }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { places, total } = data;
   const area = `within ${formatDistance(data.radius)}${data.centerLabel ? ` of ${data.centerLabel}` : ""}`;
@@ -101,7 +103,7 @@ function Results({ data }: { data: PlacesSearchResult }) {
         <h2 className="font-display text-2xl font-semibold tracking-tight">{data.understoodAs}</h2>
         <p className="text-sm text-muted">
           {total === 0
-            ? `Nothing listed ${area}. Try a larger distance or simpler words. Some areas have few listings in OpenStreetMap.`
+            ? `Nothing listed ${area}. Try a larger distance or simpler words.`
             : total > places.length
               ? `Nearest ${places.length} of ${total} ${area}`
               : `${total} ${total === 1 ? "result" : "results"} ${area}, nearest first`}
@@ -127,6 +129,7 @@ function Results({ data }: { data: PlacesSearchResult }) {
         <div className="lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-5">
           <div className="sticky top-3 isolate z-10 mb-3 h-64 overflow-hidden rounded-2xl border border-line shadow-card sm:h-72 lg:top-4 lg:order-last lg:mb-0 lg:h-[calc(100dvh-2rem)]">
             <PlacesMap
+              apiKey={mapsApiKey}
               center={data.center}
               places={places}
               selectedId={selectedId}

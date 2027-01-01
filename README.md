@@ -11,11 +11,15 @@ whenever the location, request or distance changes.
 Requires Node.js 22.13 or later and pnpm. Browser tests also need Google Chrome.
 
 ```bash
+cp .env.example .env.local
+# Put a Google Maps Platform key in GOOGLE_MAPS_API_KEY.
 pnpm install
 pnpm dev
 ```
 
-Open http://localhost:3000. No API keys are needed. Optional settings are in `.env.example`.
+Open http://localhost:3000. Enable billing on the Cloud project, plus the Maps JavaScript API,
+Places API (New) and Geocoding API. Restrict the key by HTTP referrer. Settings are listed in
+`.env.example`.
 
 ## Checks
 
@@ -27,28 +31,30 @@ This runs formatting, lint, types, unit tests with coverage, a production build 
 
 ## Data source and trade-offs
 
-| Need            | Source                       | Limits we respect                                 |
-| --------------- | ---------------------------- | ------------------------------------------------- |
-| Places          | Overpass API (OpenStreetMap) | Cached for up to an hour; second server as backup |
-| Typed locations | Nominatim (OpenStreetMap)    | One request per second; no lookups while typing   |
-| Map images      | OpenStreetMap tiles          | Light use, with attribution                       |
+| Need            | Source                       | Limits we respect                                      |
+| --------------- | ---------------------------- | ------------------------------------------------------ |
+| Places          | Places API (New) Text Search | No long-lived cache of listing content                 |
+| Typed locations | Geocoding API                | Lookups only when the user submits, never while typing |
+| Map             | Maps JavaScript API          | Google attribution stays on the map                    |
+| Directions      | Google Maps URLs             | Opens in Google Maps; we do not compute the route      |
 
-OpenStreetMap was chosen over Google Places because it needs no key or billing, and its licence
-allows caching. In return there are no ratings or photos, and coverage varies by area.
+Google was chosen because it can return live business details, opening hours and a familiar map.
+In return the project needs a billed API key, listing content is not cached, and the Maps key is
+visible in the browser.
 
 Requests are understood with fixed rules in `src/features/places/server/interpret-request.ts`, not
 an AI model, so they are free, fast and testable.
 
 ## Known limits
 
-- Opening hours are shown but cannot be filtered yet; the app says so when asked for "open now".
 - Distances are straight lines, not travel distances.
-- The public servers suit a demo, not heavy traffic. Growth needs a hosted data source, a shared
-  cache and rate limiting on our own API.
+- Google Places Text Search returns a limited number of matches, so a busy area can be truncated.
 - The chosen location is part of the page URL, so sharing a link shares it (to about 11 m).
+- Public routes that spend Google quota still need rate limiting before a real launch.
 
 ## Stack
 
-Next.js (App Router), React, TypeScript, Tailwind CSS, Leaflet, Zod, Vitest and Playwright.
+Next.js (App Router), React, TypeScript, Tailwind CSS, Google Maps Platform, Zod, Vitest and
+Playwright.
 
 Architecture and coding rules are in [AGENTS.md](AGENTS.md).

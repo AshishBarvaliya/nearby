@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { NearbyExplorer } from "@/features/places/components/nearby-explorer";
+import { env } from "@/server/env";
 
 export default function HomePage() {
   return (
@@ -26,20 +27,12 @@ export default function HomePage() {
             <div className="h-72 animate-pulse rounded-3xl border border-line bg-surface shadow-card" />
           }
         >
-          <NearbyExplorer />
+          {/* Maps JavaScript runs in the browser, so this key cannot stay server-only. */}
+          <NearbyExplorer mapsApiKey={env.GOOGLE_MAPS_API_KEY} />
         </Suspense>
       </main>
       <footer className="mt-10 border-t border-line pt-4 text-sm leading-6 text-muted">
-        Listings come from{" "}
-        <a
-          href="https://www.openstreetmap.org/copyright"
-          className="font-medium text-accent underline underline-offset-4"
-          target="_blank"
-          rel="noreferrer"
-        >
-          © OpenStreetMap contributors
-        </a>{" "}
-        and may be incomplete. Distances are straight-line.
+        Listings and maps come from Google. Distances are straight-line.
       </footer>
     </div>
   );

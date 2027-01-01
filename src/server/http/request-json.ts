@@ -5,7 +5,7 @@ import { err, ok, type Result } from "@/lib/result";
 import { logger } from "@/server/logger";
 
 type RequestJsonOptions<S extends z.ZodType> = {
-  /** Short name for logs, e.g. "overpass". */
+  /** Short name for logs, e.g. "google-places". */
   service: string;
   url: string | URL;
   /** Validates the response. External data is untrusted until it passes. */

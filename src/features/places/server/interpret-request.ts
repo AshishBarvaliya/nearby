@@ -1,12 +1,13 @@
 import "server-only";
 import { MAX_RADIUS } from "../types";
-import { CATEGORIES, type Category, type TagSelector } from "./categories";
+import { CATEGORIES, type Category } from "./categories";
 
 export type SearchPlan = {
-  selectors: TagSelector[];
   /** Extra words to match against name, brand or cuisine. Letters and digits only. */
   terms: string[];
   label: string;
+  /** Words to send to Google Places, without a named location. */
+  queryText: string;
   /** A place named in the request, as in "cafes in Glenelg". */
   where: string | null;
   radius: number | null;
@@ -56,9 +57,9 @@ export function interpretRequest(request: string): SearchPlan | null {
   if (categories.length === 0 && terms.length === 0) return null;
 
   return {
-    selectors: categories.flatMap((match) => match.selectors),
     terms: terms.map(singular),
     label: describe(categories, terms),
+    queryText: (where && named?.[1] ? named[1] : text).trim(),
     where,
     radius,
     openingTimesIgnored,
